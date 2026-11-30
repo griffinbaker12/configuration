@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -256,17 +257,42 @@ def sync_terminal(colors, kitty_only=False):
     return True
 
 
+def reload_kitty_config():
+    # The OSC codes in sync_terminal only recolor the current window; SIGUSR1
+    # makes every kitty window (and tabs opened later) reread kitty.conf.
+    # Found via ps: macOS lists kitty as .../kitty.app/Contents/MacOS/kitty,
+    # which `pkill -x kitty` does not match.
+    result = subprocess.run(['ps', '-axo', 'pid=,comm=', '-U', str(os.getuid())],
+                            capture_output=True, text=True, timeout=3)
+    for line in result.stdout.splitlines():
+        pid, _, command = line.strip().partition(' ')
+        if command.strip().endswith('/kitty'):
+            os.kill(int(pid), signal.SIGUSR1)
+
+
+def write_if_changed(path, text):
+    if path.exists() and path.read_text() == text:
+        return False
+    path.write_text(text)
+    return True
+
+
 def apply(theme, terminal=True, kitty_only=False):
     colors = palette(theme)
     target = ROOT / 'kitty/themes' / f'vim-{theme}.conf'
-    target.write_text(kitty_config(colors))
-    (ROOT / 'kitty/catppuccin.conf').write_text(
+    kitty_changed = write_if_changed(target, kitty_config(colors))
+    kitty_changed |= write_if_changed(
+        ROOT / 'kitty/catppuccin.conf',
         '# Shared terminal palette; selected by Vim :Theme.\n'
-        f'include themes/{target.name}\n'
+        f'include themes/{target.name}\n',
     )
+    # Only on a real change, so Vim's sync on every startup doesn't reload kitty.
+    if kitty_changed:
+        reload_kitty_config()
     if kitty_only:
-        if terminal and not sync_terminal(colors, kitty_only=True):
-            return
+        # Recolor the current kitty window now; tmux below updates either way.
+        if terminal:
+            sync_terminal(colors, kitty_only=True)
     else:
         ghostty_target = ROOT / 'ghostty/vim-theme.conf'
         ghostty_target.parent.mkdir(parents=True, exist_ok=True)
