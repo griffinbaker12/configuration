@@ -23,6 +23,7 @@ PEACHPUFF_BACKGROUNDS = {
     'peachpuff-terminal': '#1e1e1e',
 }
 SONOKAI_BACKGROUNDS = {
+    'sonokai-256-default-bg': '#2c2e34',
     'sonokai-256-ghostty': '#282c34',
     'sonokai-256-terminal': '#1e1e1e',
 }

@@ -1,6 +1,6 @@
 " Theme commands; terminal integration lives in bin/vim_theme.py.
 let s:root = fnamemodify(resolve(expand('<sfile>:p')), ':h:h')
-let s:sonokai_themes = ['sonokai', 'sonokai-256', 'sonokai-256-ghostty', 'sonokai-256-terminal']
+let s:sonokai_themes = ['sonokai', 'sonokai-256', 'sonokai-256-default-bg', 'sonokai-256-ghostty', 'sonokai-256-terminal']
 let s:man7_themes = ['man7', 'man7-paper', 'man7-cool']
 let s:man7_backgrounds = {'man7': '#ffffff', 'man7-paper': '#faf8f4', 'man7-cool': '#f4f6f8'}
 let s:themes = ['peachpuff', 'peachpuff-ghostty', 'peachpuff-terminal', 'gruvbox-hard', 'gruvbox-medium', 'gruvbox-medium-ghostty', 'gruvbox-soft'] + s:sonokai_themes + s:man7_themes

@@ -12,7 +12,17 @@ local M = {}
 M.themes = {
 	{
 		name = "sonokai",
+		indexed = true,
 		description = "Vim 256-color palette, rendered with exact RGB values",
+		colorscheme = "sonokai",
+		termguicolors = true,
+		globals = { sonokai_style = "default" },
+	},
+	{
+		name = "sonokai-256-default-bg",
+		indexed = true,
+		default_background = true,
+		description = "Muted 256-color palette with Sonokai's default background",
 		colorscheme = "sonokai",
 		termguicolors = true,
 		globals = { sonokai_style = "default" },
@@ -46,12 +56,12 @@ local function apply(theme)
 		vim.g[key] = value
 	end
 	local overrides = {}
-	if theme.name == "sonokai" then
+	if theme.indexed then
 		-- Resolve Sonokai's xterm indices here so Kitty palette overrides cannot recolor them.
 		local levels = { 0, 95, 135, 175, 215, 255 }
 		for name, pair in pairs(vim.fn["sonokai#get_palette"]("default", vim.empty_dict())) do
 			local index = tonumber(pair[2])
-			if index and index >= 16 then
+			if index and index >= 16 and (name ~= "bg0" or not theme.default_background) then
 				local rgb
 				if index >= 232 then
 					local grey = 8 + 10 * (index - 232)
