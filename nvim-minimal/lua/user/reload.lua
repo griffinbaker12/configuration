@@ -72,7 +72,9 @@ function M.setup()
 		local scheme = vim.g.colors_name
 		if scheme then
 			if scheme == "sonokai" then
-				require("user.theme").load()
+				local theme = require("user.theme")
+				theme.setup()
+				theme.load(true)
 			else
 				pcall(vim.cmd.colorscheme, scheme)
 			end

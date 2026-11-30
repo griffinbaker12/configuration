@@ -143,7 +143,16 @@ function! StockVimThemeApply(name, save) abort
   endif
   call s:ApplyCommentFont()
   if a:save
-    call writefile([l:name], s:state_file)
+    let l:pending = s:state_file . '.' . getpid() . '.tmp'
+    try
+      if writefile([l:name], l:pending) != 0 || rename(l:pending, s:state_file) != 0
+        throw 'Theme: could not save ' . s:state_file
+      endif
+    finally
+      if filereadable(l:pending)
+        call delete(l:pending)
+      endif
+    endtry
     call StockVimThemeSync()
     echomsg 'Theme: ' . l:name
   endif

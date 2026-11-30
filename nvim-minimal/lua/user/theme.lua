@@ -41,6 +41,14 @@ M.themes = {
 
 local state_file = vim.fn.stdpath("state") .. "/theme"
 
+local config_dir = vim.uv.fs_realpath(vim.fn.stdpath("config"))
+local dotfiles = config_dir and vim.fs.dirname(config_dir)
+if not dotfiles or vim.fn.filereadable(dotfiles .. "/bin/vim_theme.py") == 0 then
+	dotfiles = vim.fn.expand("~/dotfiles")
+end
+-- Share Vim's theme names, which are also the terminal palette names.
+local shared_state_file = vim.g.stock_vim_theme_state_file or dotfiles .. "/vim/theme.txt"
+
 local function find(name)
 	for _, theme in ipairs(M.themes) do
 		if theme.name:lower() == name:lower() then
@@ -49,9 +57,21 @@ local function find(name)
 	end
 end
 
+local function read_choice(path)
+	local ok, lines = pcall(vim.fn.readfile, path, "", 1)
+	return ok and lines[1] or nil
+end
+
 local function saved()
-	local ok, lines = pcall(vim.fn.readfile, state_file)
-	return ok and lines[1] and find(lines[1]) or nil
+	local shared = read_choice(shared_state_file)
+	for _, theme in ipairs(M.themes) do
+		if theme.kitty_palette == shared then
+			return theme
+		end
+	end
+	-- Keep the last Neovim choice if Vim is using a Vim-only theme.
+	local previous = read_choice(state_file)
+	return previous and find(previous) or M.themes[1]
 end
 
 local function apply(theme)
@@ -84,13 +104,8 @@ local function apply(theme)
 	M.current = theme.name
 end
 
--- Called from lua/plugins/colorscheme.lua once the colorscheme plugin is set up.
-function M.load()
-	apply(saved() or M.themes[1])
-end
-
 local function sync_kitty(theme)
-	local script = vim.fn.expand("~/dotfiles/bin/vim_theme.py")
+	local script = dotfiles .. "/bin/vim_theme.py"
 	local ok, result = pcall(function()
 		return vim.system({ "python3", script, "--kitty-only", theme.kitty_palette }, { text = true }):wait()
 	end)
@@ -100,9 +115,28 @@ local function sync_kitty(theme)
 	end
 end
 
+-- Called from the colorscheme plugin on startup and by :ResetConfig.
+function M.load(sync)
+	local theme = saved()
+	apply(theme)
+	if sync then
+		sync_kitty(theme)
+	end
+end
+
 local function switch(theme)
 	apply(theme)
-	vim.fn.mkdir(vim.fn.fnamemodify(state_file, ":h"), "p")
+	local pending = shared_state_file .. "." .. vim.fn.getpid() .. ".tmp"
+	local ok, err = pcall(function()
+		vim.fn.mkdir(vim.fs.dirname(shared_state_file), "p")
+		assert(vim.fn.writefile({ theme.kitty_palette }, pending) == 0, "could not write theme")
+		assert(vim.uv.fs_rename(pending, shared_state_file))
+	end)
+	if not ok then
+		vim.uv.fs_unlink(pending)
+		vim.notify("Could not share theme with Vim: " .. tostring(err), vim.log.levels.WARN)
+	end
+	vim.fn.mkdir(vim.fs.dirname(state_file), "p")
 	vim.fn.writefile({ theme.name }, state_file)
 	sync_kitty(theme)
 	vim.notify("Theme: " .. theme.name)
@@ -110,6 +144,7 @@ end
 
 function M.setup()
 	vim.api.nvim_create_autocmd("UIEnter", {
+		group = vim.api.nvim_create_augroup("UserThemeSync", { clear = true }),
 		once = true,
 		callback = function()
 			vim.schedule(function()
