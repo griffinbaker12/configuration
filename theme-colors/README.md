@@ -1,10 +1,11 @@
 # Neovim theme colors (nvim-minimal `:Theme`)
 
-Generated from a clean checkout of `vim-neovim-config` at `86dccf9`: Neovim ran with only that
+Generated from a clean checkout of `origin/vim-neovim-config` at `86dccf9`: Neovim ran with only that
 checkout's `nvim-minimal` config and its pinned plugins, applied each theme with
 `lua/user/theme.lua`, and read the colors back. Kitty palettes come from
 `bin/vim_theme.py <palette> --print`. Every highlight group per theme is in
-`nvim-theme-colors.json`.
+`nvim-theme-colors.json`, except nvim-web-devicons' `DevIcon*` file-icon groups, which
+are the same in every theme. Regenerate both with `theme-colors/regenerate.sh`.
 
 `sonokai` and `sonokai-256-default-bg` use Vim's muted 256-color palette (xterm values);
 they differ only in background. `sonokai-truecolor` is Sonokai's own true colors.
@@ -53,36 +54,36 @@ Vim 256-color palette, rendered with exact RGB values
 
 | Group | fg | bg | attributes |
 |---|---|---|---|
-| CursorLine | `-` | `#303030` | - |
+| Normal | `#bcbcbc` | `#262626` | - |
+| NormalFloat | `#bcbcbc` | `#303030` | - |
+| Comment | `#949494` | `-` | italic |
 | String | `#d7af5f` | `-` | - |
+| Number | `#d787d7` | `-` | - |
 | Constant | `#ffaf5f` | `-` | - |
 | Identifier | `#ffaf5f` | `-` | - |
-| NormalFloat | `#bcbcbc` | `#303030` | - |
-| Pmenu | `#bcbcbc` | `#303030` | - |
-| LineNr | `#585858` | `-` | - |
-| DiagnosticInfo | `#87afd7` | `-` | - |
-| Search | `#262626` | `#87af5f` | - |
-| DiagnosticHint | `#d787d7` | `-` | - |
-| Operator | `#ff5f5f` | `-` | - |
-| TabLine | `#bcbcbc` | `#3a3a3a` | - |
-| PmenuSel | `#262626` | `#87afd7` | - |
-| DiagnosticError | `#ff5f5f` | `-` | - |
-| TabLineSel | `#bcbcbc` | `#080808` | - |
-| DiagnosticWarn | `#d7af5f` | `-` | - |
-| StatusLineNC | `#949494` | `#303030` | - |
-| CursorLineNr | `#bcbcbc` | `-` | - |
-| Visual | `-` | `#3a3a3a` | - |
-| StatusLine | `#bcbcbc` | `#3a3a3a` | - |
-| Comment | `#949494` | `-` | italic |
-| Special | `#d787d7` | `-` | - |
-| Number | `#d787d7` | `-` | - |
-| Keyword | `#ff5f5f` | `-` | - |
 | Function | `#87af5f` | `-` | - |
-| Normal | `#bcbcbc` | `#262626` | - |
+| Keyword | `#ff5f5f` | `-` | - |
 | Statement | `#ff5f5f` | `-` | - |
 | Conditional | `#ff5f5f` | `-` | - |
+| Operator | `#ff5f5f` | `-` | - |
 | Type | `#87afd7` | `-` | - |
+| Special | `#d787d7` | `-` | - |
 | PreProc | `#ff5f5f` | `-` | - |
+| LineNr | `#585858` | `-` | - |
+| CursorLine | `-` | `#303030` | - |
+| CursorLineNr | `#bcbcbc` | `-` | - |
+| Visual | `-` | `#3a3a3a` | - |
+| Search | `#262626` | `#87af5f` | - |
+| StatusLine | `#bcbcbc` | `#3a3a3a` | - |
+| StatusLineNC | `#949494` | `#303030` | - |
+| TabLine | `#bcbcbc` | `#3a3a3a` | - |
+| TabLineSel | `#bcbcbc` | `#080808` | - |
+| Pmenu | `#bcbcbc` | `#303030` | - |
+| PmenuSel | `#262626` | `#87afd7` | - |
+| DiagnosticError | `#ff5f5f` | `-` | - |
+| DiagnosticWarn | `#d7af5f` | `-` | - |
+| DiagnosticInfo | `#87afd7` | `-` | - |
+| DiagnosticHint | `#d787d7` | `-` | - |
 
 ### Kitty palette (`sonokai-256`)
 
@@ -156,36 +157,36 @@ Muted 256-color palette with Sonokai's default background
 
 | Group | fg | bg | attributes |
 |---|---|---|---|
-| CursorLine | `-` | `#303030` | - |
+| Normal | `#bcbcbc` | `#2c2e34` | - |
+| NormalFloat | `#bcbcbc` | `#303030` | - |
+| Comment | `#949494` | `-` | italic |
 | String | `#d7af5f` | `-` | - |
+| Number | `#d787d7` | `-` | - |
 | Constant | `#ffaf5f` | `-` | - |
 | Identifier | `#ffaf5f` | `-` | - |
-| NormalFloat | `#bcbcbc` | `#303030` | - |
-| Pmenu | `#bcbcbc` | `#303030` | - |
-| LineNr | `#585858` | `-` | - |
-| DiagnosticInfo | `#87afd7` | `-` | - |
-| Search | `#2c2e34` | `#87af5f` | - |
-| DiagnosticHint | `#d787d7` | `-` | - |
-| Operator | `#ff5f5f` | `-` | - |
-| TabLine | `#bcbcbc` | `#3a3a3a` | - |
-| PmenuSel | `#2c2e34` | `#87afd7` | - |
-| DiagnosticError | `#ff5f5f` | `-` | - |
-| TabLineSel | `#bcbcbc` | `#080808` | - |
-| DiagnosticWarn | `#d7af5f` | `-` | - |
-| StatusLineNC | `#949494` | `#303030` | - |
-| CursorLineNr | `#bcbcbc` | `-` | - |
-| Visual | `-` | `#3a3a3a` | - |
-| StatusLine | `#bcbcbc` | `#3a3a3a` | - |
-| Comment | `#949494` | `-` | italic |
-| Special | `#d787d7` | `-` | - |
-| Number | `#d787d7` | `-` | - |
-| Keyword | `#ff5f5f` | `-` | - |
 | Function | `#87af5f` | `-` | - |
-| Normal | `#bcbcbc` | `#2c2e34` | - |
+| Keyword | `#ff5f5f` | `-` | - |
 | Statement | `#ff5f5f` | `-` | - |
 | Conditional | `#ff5f5f` | `-` | - |
+| Operator | `#ff5f5f` | `-` | - |
 | Type | `#87afd7` | `-` | - |
+| Special | `#d787d7` | `-` | - |
 | PreProc | `#ff5f5f` | `-` | - |
+| LineNr | `#585858` | `-` | - |
+| CursorLine | `-` | `#303030` | - |
+| CursorLineNr | `#bcbcbc` | `-` | - |
+| Visual | `-` | `#3a3a3a` | - |
+| Search | `#2c2e34` | `#87af5f` | - |
+| StatusLine | `#bcbcbc` | `#3a3a3a` | - |
+| StatusLineNC | `#949494` | `#303030` | - |
+| TabLine | `#bcbcbc` | `#3a3a3a` | - |
+| TabLineSel | `#bcbcbc` | `#080808` | - |
+| Pmenu | `#bcbcbc` | `#303030` | - |
+| PmenuSel | `#2c2e34` | `#87afd7` | - |
+| DiagnosticError | `#ff5f5f` | `-` | - |
+| DiagnosticWarn | `#d7af5f` | `-` | - |
+| DiagnosticInfo | `#87afd7` | `-` | - |
+| DiagnosticHint | `#d787d7` | `-` | - |
 
 ### Kitty palette (`sonokai-256-default-bg`)
 
@@ -259,36 +260,36 @@ exact hex colors from sonokai (termguicolors on)
 
 | Group | fg | bg | attributes |
 |---|---|---|---|
-| CursorLine | `-` | `#33353f` | - |
+| Normal | `#e2e2e3` | `#2c2e34` | - |
+| NormalFloat | `#e2e2e3` | `#363944` | - |
+| Comment | `#7f8490` | `-` | italic |
 | String | `#e7c664` | `-` | - |
+| Number | `#b39df3` | `-` | - |
 | Constant | `#f39660` | `-` | - |
 | Identifier | `#f39660` | `-` | - |
-| NormalFloat | `#e2e2e3` | `#363944` | - |
-| Pmenu | `#e2e2e3` | `#363944` | - |
-| LineNr | `#595f6f` | `-` | - |
-| DiagnosticInfo | `#76cce0` | `-` | - |
-| Search | `#2c2e34` | `#a7df78` | - |
-| DiagnosticHint | `#b39df3` | `-` | - |
-| Operator | `#fc5d7c` | `-` | - |
-| TabLine | `#e2e2e3` | `#414550` | - |
-| PmenuSel | `#2c2e34` | `#85d3f2` | - |
-| DiagnosticError | `#fc5d7c` | `-` | - |
-| TabLineSel | `#e2e2e3` | `#181819` | - |
-| DiagnosticWarn | `#e7c664` | `-` | - |
-| StatusLineNC | `#7f8490` | `#33353f` | - |
-| CursorLineNr | `#e2e2e3` | `-` | - |
-| Visual | `-` | `#414550` | - |
-| StatusLine | `#e2e2e3` | `#3b3e48` | - |
-| Comment | `#7f8490` | `-` | italic |
-| Special | `#b39df3` | `-` | - |
-| Number | `#b39df3` | `-` | - |
-| Keyword | `#fc5d7c` | `-` | - |
 | Function | `#9ed072` | `-` | - |
-| Normal | `#e2e2e3` | `#2c2e34` | - |
+| Keyword | `#fc5d7c` | `-` | - |
 | Statement | `#fc5d7c` | `-` | - |
 | Conditional | `#fc5d7c` | `-` | - |
+| Operator | `#fc5d7c` | `-` | - |
 | Type | `#76cce0` | `-` | - |
+| Special | `#b39df3` | `-` | - |
 | PreProc | `#fc5d7c` | `-` | - |
+| LineNr | `#595f6f` | `-` | - |
+| CursorLine | `-` | `#33353f` | - |
+| CursorLineNr | `#e2e2e3` | `-` | - |
+| Visual | `-` | `#414550` | - |
+| Search | `#2c2e34` | `#a7df78` | - |
+| StatusLine | `#e2e2e3` | `#3b3e48` | - |
+| StatusLineNC | `#7f8490` | `#33353f` | - |
+| TabLine | `#e2e2e3` | `#414550` | - |
+| TabLineSel | `#e2e2e3` | `#181819` | - |
+| Pmenu | `#e2e2e3` | `#363944` | - |
+| PmenuSel | `#2c2e34` | `#85d3f2` | - |
+| DiagnosticError | `#fc5d7c` | `-` | - |
+| DiagnosticWarn | `#e7c664` | `-` | - |
+| DiagnosticInfo | `#76cce0` | `-` | - |
+| DiagnosticHint | `#b39df3` | `-` | - |
 
 ### Kitty palette (`sonokai`)
 
