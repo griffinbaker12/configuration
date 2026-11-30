@@ -1,1 +1,10 @@
 *.py
+!/bin/vim_theme.py
+!/bin/tmux_theme.py
+/vim/theme.txt
+/kitty/catppuccin.conf
+/kitty/themes/vim-*.conf
+!/kitty/themes/vim-classic.conf
+/ghostty/vim-theme.conf
+/bin/__pycache__/
+/.nvimlog
