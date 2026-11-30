@@ -227,14 +227,16 @@ def osc_colors(colors):
     return sequence.encode('ascii')
 
 
-def sync_terminal(colors):
+def sync_terminal(colors, kitty_only=False):
     terminal = outer_tty()
     if terminal is None:
-        return
+        return False
     tty, term = terminal
-    is_ghostty_or_kitty = term in ('xterm-ghostty', 'xterm-kitty')
-    if not os.environ.get('TMUX'):
-        is_ghostty_or_kitty |= os.environ.get('TERM_PROGRAM') in ('ghostty', 'kitty')
+    program = os.environ.get('TERM_PROGRAM') if not os.environ.get('TMUX') else None
+    is_kitty = term == 'xterm-kitty' or program == 'kitty'
+    if kitty_only and not is_kitty:
+        return False
+    is_ghostty_or_kitty = is_kitty or term == 'xterm-ghostty' or program == 'ghostty'
     if sys.platform == 'darwin' and not is_ghostty_or_kitty:
         running = subprocess.run(['pgrep', '-u', str(os.getuid()), '-x', 'Terminal'], capture_output=True)
         if running.returncode == 0:
@@ -243,7 +245,7 @@ def sync_terminal(colors):
                 capture_output=True, text=True, timeout=15,
             )
             if result.returncode == 0 and result.stdout.strip() == 'updated':
-                return
+                return True
             if result.returncode and os.environ.get('TERM_PROGRAM') == 'Apple_Terminal':
                 if '-1743' in result.stderr:
                     raise RuntimeError('macOS denied Terminal control. Allow it in System Settings > Privacy & Security > Automation, then run :ThemeSync.')
@@ -251,9 +253,10 @@ def sync_terminal(colors):
     # Write to the OUTER terminal, bypassing tmux's escape-sequence filtering.
     with open(tty, 'wb', buffering=0) as stream:
         stream.write(osc_colors(colors))
+    return True
 
 
-def apply(theme, terminal=True):
+def apply(theme, terminal=True, kitty_only=False):
     colors = palette(theme)
     target = ROOT / 'kitty/themes' / f'vim-{theme}.conf'
     target.write_text(kitty_config(colors))
@@ -261,12 +264,16 @@ def apply(theme, terminal=True):
         '# Shared terminal palette; selected by Vim :Theme.\n'
         f'include themes/{target.name}\n'
     )
-    ghostty_target = ROOT / 'ghostty/vim-theme.conf'
-    ghostty_target.parent.mkdir(parents=True, exist_ok=True)
-    ghostty_palette = ghostty_config(colors)
-    if not ghostty_target.exists() or ghostty_target.read_text() != ghostty_palette:
-        ghostty_target.write_text(ghostty_palette)
-        reload_ghostty_config()
+    if kitty_only:
+        if terminal and not sync_terminal(colors, kitty_only=True):
+            return
+    else:
+        ghostty_target = ROOT / 'ghostty/vim-theme.conf'
+        ghostty_target.parent.mkdir(parents=True, exist_ok=True)
+        ghostty_palette = ghostty_config(colors)
+        if not ghostty_target.exists() or ghostty_target.read_text() != ghostty_palette:
+            ghostty_target.write_text(ghostty_palette)
+            reload_ghostty_config()
     # Reuse the existing tmux palette generator, preserving its no-server behavior.
     spec = importlib.util.spec_from_file_location('tmux_theme', ROOT / 'bin/tmux_theme.py')
     module = importlib.util.module_from_spec(spec)
@@ -275,7 +282,7 @@ def apply(theme, terminal=True):
         result = subprocess.run(['tmux', 'source-file', '-'], input=module.theme_config(), text=True, capture_output=True, timeout=3)
         if result.returncode and not any(s in result.stderr for s in ('no server running', 'No such file or directory')):
             print(result.stderr.strip(), file=sys.stderr)
-    if terminal:
+    if terminal and not kitty_only:
         sync_terminal(colors)
 
 
@@ -283,13 +290,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('theme', nargs='?', choices=THEMES)
     parser.add_argument('--print', action='store_true', help='Print the palette without changing anything')
+    parser.add_argument('--kitty-only', action='store_true', help='Update Kitty and its tmux status bar')
     args = parser.parse_args()
     theme = args.theme or saved_theme()
     if args.print:
         print(kitty_config(palette(theme)), end='')
         return
     try:
-        apply(theme)
+        apply(theme, kitty_only=args.kitty_only)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         print(f'Terminal colors could not be updated: {exc}', file=sys.stderr)
         return 1

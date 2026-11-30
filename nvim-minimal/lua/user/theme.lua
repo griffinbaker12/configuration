@@ -13,6 +13,7 @@ M.themes = {
 	{
 		name = "sonokai",
 		indexed = true,
+		kitty_palette = "sonokai-256",
 		description = "Vim 256-color palette, rendered with exact RGB values",
 		colorscheme = "sonokai",
 		termguicolors = true,
@@ -20,6 +21,7 @@ M.themes = {
 	},
 	{
 		name = "sonokai-256-default-bg",
+		kitty_palette = "sonokai-256-default-bg",
 		indexed = true,
 		default_background = true,
 		description = "Muted 256-color palette with Sonokai's default background",
@@ -29,6 +31,7 @@ M.themes = {
 	},
 	{
 		name = "sonokai-truecolor",
+		kitty_palette = "sonokai",
 		description = "exact hex colors from sonokai (termguicolors on)",
 		colorscheme = "sonokai",
 		termguicolors = true,
@@ -86,14 +89,37 @@ function M.load()
 	apply(saved() or M.themes[1])
 end
 
+local function sync_kitty(theme)
+	local script = vim.fn.expand("~/dotfiles/bin/vim_theme.py")
+	local ok, result = pcall(function()
+		return vim.system({ "python3", script, "--kitty-only", theme.kitty_palette }, { text = true }):wait()
+	end)
+	if not ok or result.code ~= 0 then
+		local detail = ok and vim.trim(result.stderr or "") or tostring(result)
+		vim.notify("Kitty theme could not be updated: " .. detail, vim.log.levels.WARN)
+	end
+end
+
 local function switch(theme)
 	apply(theme)
 	vim.fn.mkdir(vim.fn.fnamemodify(state_file, ":h"), "p")
 	vim.fn.writefile({ theme.name }, state_file)
+	sync_kitty(theme)
 	vim.notify("Theme: " .. theme.name)
 end
 
 function M.setup()
+	vim.api.nvim_create_autocmd("UIEnter", {
+		once = true,
+		callback = function()
+			vim.schedule(function()
+				local theme = M.current and find(M.current)
+				if theme then
+					sync_kitty(theme)
+				end
+			end)
+		end,
+	})
 	vim.api.nvim_create_user_command("Theme", function(opts)
 		local arg = vim.trim(opts.args)
 		if arg == "" then
