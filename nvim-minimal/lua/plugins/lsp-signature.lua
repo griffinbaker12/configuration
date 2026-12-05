@@ -4,5 +4,6 @@ return {
 	opts = {
 		hint_enable = false,
 		handler_opts = { border = "rounded" },
+		toggle_key = "<C-s>",
 	},
 }
