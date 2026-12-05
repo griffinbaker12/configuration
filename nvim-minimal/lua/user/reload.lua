@@ -71,7 +71,8 @@ function M.setup()
 		-- Reapply the colorscheme so its highlight overrides run again.
 		local scheme = vim.g.colors_name
 		if scheme then
-			if scheme == "sonokai" then
+			-- A :Theme colorscheme: reapply the saved choice and resync Kitty/tmux.
+			if scheme == "sonokai" or scheme:find("^tokyonight") then
 				local theme = require("user.theme")
 				theme.setup()
 				theme.load(true)

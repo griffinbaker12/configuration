@@ -7,6 +7,8 @@
 --   colorscheme   passed to :colorscheme
 --   termguicolors enables RGB output for the selected palette
 --   globals       vim.g values set before loading, e.g. { sonokai_style = "atlantis" }
+--   background    "light" for light themes (default "dark")
+--   kitty_palette palette name in bin/vim_theme.py, synced to Kitty and tmux
 local M = {}
 
 M.themes = {
@@ -36,6 +38,36 @@ M.themes = {
 		colorscheme = "sonokai",
 		termguicolors = true,
 		globals = { sonokai_style = "default" },
+	},
+	-- Tokyo Night (lua/plugins/tokyonight.lua); italic comments only.
+	{
+		name = "tokyonight-storm",
+		kitty_palette = "tokyonight-storm",
+		description = "Tokyo Night, storm (blue-grey background)",
+		colorscheme = "tokyonight-storm",
+		termguicolors = true,
+	},
+	{
+		name = "tokyonight-night",
+		kitty_palette = "tokyonight-night",
+		description = "Tokyo Night, night (darkest background)",
+		colorscheme = "tokyonight-night",
+		termguicolors = true,
+	},
+	{
+		name = "tokyonight-moon",
+		kitty_palette = "tokyonight-moon",
+		description = "Tokyo Night, moon (softer, more purple)",
+		colorscheme = "tokyonight-moon",
+		termguicolors = true,
+	},
+	{
+		name = "tokyonight-day",
+		kitty_palette = "tokyonight-day",
+		description = "Tokyo Night, day (light)",
+		colorscheme = "tokyonight-day",
+		termguicolors = true,
+		background = "light",
 	},
 }
 
@@ -100,6 +132,8 @@ local function apply(theme)
 	end
 	vim.g.sonokai_colors_override = next(overrides) and overrides or vim.empty_dict()
 	vim.o.termguicolors = theme.termguicolors
+	-- tokyonight-day switches to light; set it back for every other theme.
+	vim.o.background = theme.background or "dark"
 	vim.cmd.colorscheme(theme.colorscheme)
 	M.current = theme.name
 end

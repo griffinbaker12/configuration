@@ -34,7 +34,52 @@ MAN7_BACKGROUNDS = {
     'man7-paper': '#faf8f4',
     'man7-cool': '#f4f6f8',
 }
-THEMES = (*PEACHPUFF_BACKGROUNDS, *BACKGROUNDS, *SONOKAI_THEMES, *MAN7_BACKGROUNDS)
+# Tokyo Night's own Kitty palettes (tokyonight.nvim extras/kitty/*.conf),
+# picked from Neovim's :Theme.
+TOKYONIGHT_THEMES = {
+    'tokyonight-storm': {
+        'background': '#24283b', 'foreground': '#c0caf5', 'cursor': '#c0caf5', 'cursor_text_color': '#24283b',
+        'selection_background': '#2e3c64', 'selection_foreground': '#c0caf5', 'active_tab_background': '#7aa2f7', 'active_tab_foreground': '#1f2335',
+        'inactive_tab_background': '#292e42', 'inactive_tab_foreground': '#545c7e', 'active_border_color': '#7aa2f7', 'inactive_border_color': '#292e42',
+        'color0': '#1d202f', 'color1': '#f7768e', 'color2': '#9ece6a', 'color3': '#e0af68',
+        'color4': '#7aa2f7', 'color5': '#bb9af7', 'color6': '#7dcfff', 'color7': '#a9b1d6',
+        'color8': '#414868', 'color9': '#ff899d', 'color10': '#9fe044', 'color11': '#faba4a',
+        'color12': '#8db0ff', 'color13': '#c7a9ff', 'color14': '#a4daff', 'color15': '#c0caf5',
+        'color16': '#ff9e64', 'color17': '#db4b4b',
+    },
+    'tokyonight-night': {
+        'background': '#1a1b26', 'foreground': '#c0caf5', 'cursor': '#c0caf5', 'cursor_text_color': '#1a1b26',
+        'selection_background': '#283457', 'selection_foreground': '#c0caf5', 'active_tab_background': '#7aa2f7', 'active_tab_foreground': '#16161e',
+        'inactive_tab_background': '#292e42', 'inactive_tab_foreground': '#545c7e', 'active_border_color': '#7aa2f7', 'inactive_border_color': '#292e42',
+        'color0': '#15161e', 'color1': '#f7768e', 'color2': '#9ece6a', 'color3': '#e0af68',
+        'color4': '#7aa2f7', 'color5': '#bb9af7', 'color6': '#7dcfff', 'color7': '#a9b1d6',
+        'color8': '#414868', 'color9': '#ff899d', 'color10': '#9fe044', 'color11': '#faba4a',
+        'color12': '#8db0ff', 'color13': '#c7a9ff', 'color14': '#a4daff', 'color15': '#c0caf5',
+        'color16': '#ff9e64', 'color17': '#db4b4b',
+    },
+    'tokyonight-moon': {
+        'background': '#222436', 'foreground': '#c8d3f5', 'cursor': '#c8d3f5', 'cursor_text_color': '#222436',
+        'selection_background': '#2d3f76', 'selection_foreground': '#c8d3f5', 'active_tab_background': '#82aaff', 'active_tab_foreground': '#1e2030',
+        'inactive_tab_background': '#2f334d', 'inactive_tab_foreground': '#545c7e', 'active_border_color': '#82aaff', 'inactive_border_color': '#2f334d',
+        'color0': '#1b1d2b', 'color1': '#ff757f', 'color2': '#c3e88d', 'color3': '#ffc777',
+        'color4': '#82aaff', 'color5': '#c099ff', 'color6': '#86e1fc', 'color7': '#828bb8',
+        'color8': '#444a73', 'color9': '#ff8d94', 'color10': '#c7fb6d', 'color11': '#ffd8ab',
+        'color12': '#9ab8ff', 'color13': '#caabff', 'color14': '#b2ebff', 'color15': '#c8d3f5',
+        'color16': '#ff966c', 'color17': '#c53b53',
+    },
+    'tokyonight-day': {
+        'background': '#e1e2e7', 'foreground': '#3760bf', 'cursor': '#3760bf', 'cursor_text_color': '#e1e2e7',
+        'selection_background': '#b7c1e3', 'selection_foreground': '#3760bf', 'active_tab_background': '#2e7de9', 'active_tab_foreground': '#d0d5e3',
+        'inactive_tab_background': '#c4c8da', 'inactive_tab_foreground': '#8990b3', 'active_border_color': '#2e7de9', 'inactive_border_color': '#c4c8da',
+        'color0': '#b4b5b9', 'color1': '#f52a65', 'color2': '#587539', 'color3': '#8c6c3e',
+        'color4': '#2e7de9', 'color5': '#9854f1', 'color6': '#007197', 'color7': '#6172b0',
+        'color8': '#a1a6c5', 'color9': '#ff4774', 'color10': '#5c8524', 'color11': '#a27629',
+        'color12': '#358aff', 'color13': '#a463ff', 'color14': '#007ea8', 'color15': '#3760bf',
+        'color16': '#b15c00', 'color17': '#c64343',
+    },
+}
+THEMES = (*PEACHPUFF_BACKGROUNDS, *BACKGROUNDS, *SONOKAI_THEMES, *MAN7_BACKGROUNDS,
+          *TOKYONIGHT_THEMES)
 
 
 
@@ -78,6 +123,9 @@ def sonokai_palette(indexed=False):
 
 
 def palette(theme):
+    if theme in TOKYONIGHT_THEMES:
+        # color121: restore the stock 256-color value after switching from Peachpuff.
+        return {**TOKYONIGHT_THEMES[theme], 'color121': '#87ffaf'}
     if theme in MAN7_BACKGROUNDS:
         background = MAN7_BACKGROUNDS[theme]
         foreground = '#181818'
