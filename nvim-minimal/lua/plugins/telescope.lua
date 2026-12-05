@@ -66,8 +66,13 @@ return {
 				path_display = { "filename_first" },
 				mappings = {
 					i = {
-						["<C-q>"] = actions.send_to_qflist + actions.open_qflist,
-						["<M-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
+						-- Cmd+S: the <Tab>-marked results to the quickfix list.
+						-- Cmd+A: every result. Kitty sends Cmd+S/Cmd+A as
+						-- Ctrl+Alt+S/A (kitty.conf), since tmux drops the Cmd key.
+						["<C-q>"] = false,
+						["<M-q>"] = false,
+						["<C-M-s>"] = actions.send_selected_to_qflist + actions.open_qflist,
+						["<C-M-a>"] = actions.send_to_qflist + actions.open_qflist,
 						-- Clear the prompt like everywhere else, instead of
 						-- telescope's preview-scroll-up. The preview scrolls with
 						-- <C-b>/<C-f> instead, same as nvim-cmp's docs popup
